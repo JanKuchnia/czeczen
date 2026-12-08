@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "/home/jankuchnia/Desktop/czceczen/index.html"
+        ],
+        "createdAt": "2026-12-08T12:03:32.896Z",
+        "reason": "Claude: glow is the bulb light of the Christmas lights the user asked for"
+      }
+    ]
+  }
+}
