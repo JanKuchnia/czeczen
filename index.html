@@ -23,14 +23,28 @@
   .lights li:nth-child(4n+3) { background: #ffd93b; --c: #ffd93b; animation-delay: .5s; }
   .lights li:nth-child(4n)   { background: #3bb0ff; --c: #3bb0ff; animation-delay: .75s; }
   @keyframes blink { from { opacity: .25; box-shadow: none; } to { opacity: 1; box-shadow: 0 4px 18px 4px var(--c); } }
+  .head { display: flex; align-items: center; gap: 1.5rem; margin-top: 4rem; padding: 0 1rem; }
+  .head h1 { margin: 0; padding: 0; }
+  .flag { display: flex; align-items: flex-start; flex-shrink: 0; }
+  .flag::before { content: ""; width: 5px; height: 130px; background: #c9a24a; border-radius: 3px; }
+  .cloth { width: 96px; height: 64px; background: linear-gradient(#fff 72%, #dc143c 72%); color: #1d3b8f;
+           font: 800 1.9rem/52px system-ui, sans-serif; transform-origin: left; animation: wave 1.6s ease-in-out infinite alternate; }
+  .cloth i { color: #dc143c; }
+  .flag.r { flex-direction: row-reverse; } .flag.r .cloth { transform-origin: right; animation-delay: .8s; }
+  @keyframes wave { from { transform: perspective(300px) rotateY(-12deg) skewY(2deg); } to { transform: perspective(300px) rotateY(12deg) skewY(-3deg); } }
+  @media (max-width: 600px) { .head { flex-direction: column; } .flag.r { display: none; } }
   .flake { position: fixed; top: -10px; z-index: -1; color: #fff; pointer-events: none; animation: fall linear infinite; }
   @keyframes fall { to { transform: translate(var(--drift), 105vh); } }
-  @media (prefers-reduced-motion: reduce) { .lights li, .flake { animation: none; } .flake { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .lights li, .flake, .cloth { animation: none; } .flake { display: none; } }
 </style>
 </head>
 <body>
 <ul class="lights" aria-hidden="true"></ul>
-<h1>odliczanie do wydupcenia czeczena ze szkoły</h1>
+<div class="head">
+  <div class="flag" aria-hidden="true"><div class="cloth">P<i>i</i>S</div></div>
+  <h1>odliczanie do wydupcenia czeczena ze szkoły</h1>
+  <div class="flag r" aria-hidden="true"><div class="cloth">P<i>i</i>S</div></div>
+</div>
 <div id="timer">
   <div class="box"><div class="num" id="d">0</div><div class="lbl">dni</div></div>
   <div class="box"><div class="num" id="h">0</div><div class="lbl">godzin</div></div>
