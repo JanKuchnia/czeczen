@@ -21,7 +21,7 @@
   .lights li:nth-child(4n+3) { background: #ffd93b; --c: #ffd93b; animation-delay: .5s; }
   .lights li:nth-child(4n)   { background: #3bb0ff; --c: #3bb0ff; animation-delay: .75s; }
   @keyframes blink { from { opacity: .25; box-shadow: none; } to { opacity: 1; box-shadow: 0 4px 18px 4px var(--c); } }
-  .flags { position: absolute; inset: 70px 0 0; display: flex; justify-content: center; gap: 60px; align-items: flex-start; }
+  .flags { position: absolute; inset: 70px 0 0; display: flex; justify-content: space-between; padding: 0 10%; align-items: flex-start; }
   .flag { display: flex; align-items: flex-start; }
   .flag::before { content: ""; width: 5px; height: 190px; background: #c9a24a; border-radius: 3px; }
   .cloth { width: 130px; height: 86px; background: linear-gradient(#fff 72%, #dc143c 72%); color: #1d3b8f; text-align: center;
@@ -55,7 +55,15 @@
   .stats div { flex: 1; } .stats b { display: block; font-size: 1.4rem; color: #fff; }
   #hint { text-align: center; color: #b0b3b8; font-size: .85rem; }
 
-  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } .cover { height: 220px; } .flags { gap: 20px; inset: 50px 0 0; }
+  #bg { position: absolute; inset: 0; } /* first child of .cover, so lights/flags/snow paint on top */
+  /* whole photo shown (contain); a blurred copy of it fills the empty sides of vertical photos */
+  .slide { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity 1.5s; }
+  .slide::before, .slide::after { content: ""; position: absolute; inset: 0; background: var(--src) center/contain no-repeat; }
+  .slide::before { inset: -30px; background-size: cover; filter: blur(24px) brightness(.7); }
+  .slide.show { opacity: 1; }
+  #bg::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.35); } /* keeps lights and flags visible over bright photos */
+
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } .cover { height: 220px; } .flags { padding: 0 6%; inset: 50px 0 0; }
                               .cloth { width: 90px; height: 60px; font-size: 1.8rem; line-height: 48px; } .flag::before { height: 130px; } }
   @media (prefers-reduced-motion: reduce) { .lights li, .flake, .cloth { animation: none; } .flake { display: none; } }
 </style>
@@ -64,6 +72,7 @@
 <div class="bar"><div class="search">🔍 Szukaj</div></div>
 <div class="wrap">
   <div class="cover" id="cover">
+    <div id="bg" aria-hidden="true"></div>
     <ul class="lights" aria-hidden="true"></ul>
     <div class="flags" aria-hidden="true">
       <div class="flag"><div class="cloth">P<i>i</i>S</div></div>
@@ -108,6 +117,29 @@
 </div>
 
 <script>
+  // background slideshow: put photos in img/ and list their file names here
+  const SLIDES = ['img/1.jpg', 'img/2.jpg', 'img/3.jpg'];
+  const bg = document.getElementById('bg');
+  SLIDES.forEach(src => {
+    const probe = new Image();
+    probe.onload = () => { // only files that actually load become slides
+      const s = document.createElement('div');
+      s.className = 'slide';
+      s.style.setProperty('--src', `url("${src}")`);
+      bg.appendChild(s);
+      if (!bg.querySelector('.show')) nextSlide();
+    };
+    probe.src = src;
+  });
+  let slide = 0;
+  function nextSlide() {
+    const slides = bg.querySelectorAll('.slide');
+    if (!slides.length) return;
+    slides.forEach(i => i.classList.remove('show'));
+    slides[slide++ % slides.length].classList.add('show');
+  }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(nextSlide, 5000);
+
   const ul = document.querySelector('.lights');
   for (let i = 0; i < Math.ceil(940 / 40); i++) ul.appendChild(document.createElement('li'));
 
